@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>물리 시뮬레이션 - 열기관</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --hot: #ef4444;
+            --cold: #3b82f6;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; }
+        .card { background: var(--card-bg); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); max-width: 600px; width: 100%; text-align: center; }
+        h1 { color: #f43f5e; margin-top: 0; font-size: 1.8rem; }
+        .description { text-align: left; background: #334155; padding: 15px; border-radius: 8px; font-size: 0.95rem; line-height: 1.6; color: #e2e8f0; margin-bottom: 25px; border-left: 4px solid #f43f5e; }
+        
+        .engine-container { display: flex; justify-content: center; align-items: flex-end; height: 260px; margin-bottom: 30px; }
+        .cylinder { width: 140px; height: 220px; border: 6px solid #64748b; border-top: none; position: relative; background: #0b0f19; border-radius: 0 0 12px 12px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+        .gas { width: 100%; height: 40%; background: rgba(59, 130, 246, 0.3); transition: height 1s ease-in-out, background 1s ease-in-out; position: absolute; bottom: 0; }
+        .piston { width: 100%; height: 25px; background: #cbd5e1; position: absolute; bottom: 40%; transition: bottom 1s ease-in-out; display: flex; justify-content: center; z-index: 5; box-shadow: 0 -2px 5px rgba(0,0,0,0.5); }
+        .rod { width: 16px; height: 200px; background: #94a3b8; position: absolute; bottom: 100%; }
+        
+        .controls { display: flex; justify-content: center; gap: 15px; }
+        button { border: none; padding: 12px 24px; font-size: 1rem; font-weight: bold; border-radius: 8px; cursor: pointer; transition: all 0.2s; color: white; display: flex; align-items: center; gap: 8px; }
+        .btn-hot { background-color: var(--hot); } .btn-hot:hover { background-color: #dc2626; box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); }
+        .btn-cold { background-color: var(--cold); } .btn-cold:hover { background-color: #2563eb; box-shadow: 0 0 15px rgba(59, 130, 246, 0.4); }
+        
+        #tempDisplay { position: absolute; bottom: 10px; width: 100%; text-align: center; font-weight: bold; font-family: monospace; z-index: 10; color: white; transition: color 1s; }
+    </style>
+</head>
+<body>
+    <a href="index.html" style="position: absolute; top: 20px; left: 20px; text-decoration: none; color: #94a3b8; font-size: 0.9rem; font-weight: bold; background: #1e293b; padding: 10px 16px; border-radius: 8px; border: 1px solid #334155; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); z-index: 100;" onmouseover="this.style.color='#fff'; this.style.borderColor='#38bdf8'; this.style.transform='translateY(-2px)'" onmouseout="this.style.color='#94a3b8'; this.style.borderColor='#334155'; this.style.transform='translateY(0)'">
+        ← 대시보드로 돌아가기
+    </a>
+    <div class="card">
+        <h1>Heat Engines</h1>
+        <div class="description">
+            <strong>열에너지의 변환 사이클</strong><br>
+            열기관은 고온($T_H$)과 저온($T_C$) 사이의 <strong>온도 차이</strong>를 이용해 일을 합니다. 증기 기관처럼 가열된 기체가 팽창하며 피스톤을 밀어 올려 기계적 에너지를 만들고, 기체가 식으면서 수축하여 원래 위치로 돌아오는 사이클을 반복합니다.
+        </div>
+        
+        <div class="engine-container">
+            <div class="cylinder">
+                <div class="gas" id="gasVolume"></div>
+                <div class="piston" id="pistonBlock">
+                    <div class="rod"></div>
+                </div>
+                <div id="tempDisplay">30°C</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn-hot" onclick="heatUp()">🔥 열 가하기 (팽창)</button>
+            <button class="btn-cold" onclick="coolDown()">❄️ 냉각하기 (수축)</button>
+        </div>
+    </div>
+
+    <script>
+        const gas = document.getElementById('gasVolume');
+        const piston = document.getElementById('pistonBlock');
+        const tempDisplay = document.getElementById('tempDisplay');
+
+        function heatUp() {
+            gas.style.height = '85%';
+            gas.style.background = 'rgba(239, 68, 68, 0.5)';
+            piston.style.bottom = '85%';
+            tempDisplay.innerText = '150°C';
+            tempDisplay.style.color = '#fecaca';
+        }
+
+        function coolDown() {
+            gas.style.height = '40%';
+            gas.style.background = 'rgba(59, 130, 246, 0.3)';
+            piston.style.bottom = '40%';
+            tempDisplay.innerText = '30°C';
+            tempDisplay.style.color = '#bfdbfe';
+        }
+    </script>
+</body>
+</html>

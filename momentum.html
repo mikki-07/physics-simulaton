@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>물리 시뮬레이션 - 운동량 비교</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #a855f7;
+            --accent-hover: #9333ea;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; }
+        .card { background: var(--card-bg); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); max-width: 650px; width: 100%; text-align: center; }
+        h1 { color: var(--accent); margin-top: 0; font-size: 1.8rem; }
+        .description { text-align: left; background: #334155; padding: 15px; border-radius: 8px; font-size: 0.95rem; line-height: 1.6; color: #e2e8f0; margin-bottom: 25px; border-left: 4px solid var(--accent); }
+        .btn-group { margin-bottom: 25px; }
+        button { background-color: var(--accent); color: white; border: none; padding: 10px 20px; font-size: 1rem; font-weight: bold; border-radius: 8px; cursor: pointer; margin: 0 5px; transition: all 0.2s; }
+        button:hover { background-color: var(--accent-hover); transform: translateY(-2px); }
+        .track-container { background: #0b0f19; border-radius: 12px; padding: 15px; border: 1px solid #334155; }
+        .track { height: 45px; border-bottom: 1px solid #334155; position: relative; display: flex; align-items: center; }
+        .track:last-child { border-bottom: none; }
+        .track-name { width: 80px; text-align: left; font-size: 0.85rem; color: var(--text-muted); font-weight: bold; z-index: 2; }
+        .ball { border-radius: 50%; position: absolute; left: 90px; box-shadow: 0 3px 6px rgba(0,0,0,0.5); }
+        #bowling { width: 32px; height: 32px; background: #14b8a6; }
+        #soccer { width: 28px; height: 28px; background: #f8fafc; border: 2px dashed #000; }
+        #baseball { width: 20px; height: 20px; background: #f1f5f9; border: 1px solid #ef4444; }
+        #tennis { width: 18px; height: 18px; background: #eab308; }
+        #pingpong { width: 12px; height: 12px; background: #fdba74; }
+    </style>
+</head>
+<body>
+    <a href="index.html" style="position: absolute; top: 20px; left: 20px; text-decoration: none; color: #94a3b8; font-size: 0.9rem; font-weight: bold; background: #1e293b; padding: 10px 16px; border-radius: 8px; border: 1px solid #334155; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); z-index: 100;" onmouseover="this.style.color='#fff'; this.style.borderColor='#38bdf8'; this.style.transform='translateY(-2px)'" onmouseout="this.style.color='#94a3b8'; this.style.borderColor='#334155'; this.style.transform='translateY(0)'">
+        ← 대시보드로 돌아가기
+    </a>
+    <div class="card">
+        <h1>Momentum Comparisons</h1>
+        <div class="description">
+            <strong>운동량 (p = mv) 비교 레이스</strong><br>
+            모든 공이 동일한 대포의 힘을 받아 <strong>같은 크기의 운동량(p)</strong>을 가지고 출발한다고 가정해 봅시다. 공식에 따라 질량(m)이 큰 볼링공은 속도(v)가 아주 느리지만, 질량이 매우 작은 탁구공은 폭발적인 속도로 전진하게 됩니다.
+        </div>
+        <div class="btn-group">
+            <button onclick="startRace()">레이스 시작</button>
+            <button onclick="resetRace()">초기화</button>
+        </div>
+        <div class="track-container">
+            <div class="track"><div class="track-name">볼링공</div><div id="bowling" class="ball"></div></div>
+            <div class="track"><div class="track-name">축구공</div><div id="soccer" class="ball"></div></div>
+            <div class="track"><div class="track-name">야구공</div><div id="baseball" class="ball"></div></div>
+            <div class="track"><div class="track-name">테니스공</div><div id="tennis" class="ball"></div></div>
+            <div class="track"><div class="track-name">탁구공</div><div id="pingpong" class="ball"></div></div>
+        </div>
+    </div>
+
+    <script>
+        const p = 12;
+        const masses = { bowling: 6.0, soccer: 0.45, baseball: 0.14, tennis: 0.057, pingpong: 0.0027 };
+        const positions = { bowling: 90, soccer: 90, baseball: 90, tennis: 90, pingpong: 90 };
+        let animationId;
+
+        function update() {
+            let isRunning = false;
+            for (let id in masses) {
+                if (positions[id] < 580) {
+                    const velocity = p / masses[id];
+                    positions[id] += velocity * 0.04; 
+                    document.getElementById(id).style.left = positions[id] + 'px';
+                    isRunning = true;
+                }
+            }
+            if (isRunning) { animationId = requestAnimationFrame(update); }
+        }
+        function startRace() { cancelAnimationFrame(animationId); update(); }
+        function resetRace() { cancelAnimationFrame(animationId); for (let id in positions) { positions[id] = 90; document.getElementById(id).style.left = '90px'; } }
+    </script>
+</body>
+</html>

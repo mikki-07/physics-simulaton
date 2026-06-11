@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>물리 시뮬레이션 - 가속도 측정</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; }
+        .card { background: var(--card-bg); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); max-width: 600px; width: 100%; text-align: center; }
+        h1 { color: var(--accent); margin-top: 0; font-size: 1.8rem; }
+        .description { text-align: left; background: #334155; padding: 15px; border-radius: 8px; font-size: 0.95rem; line-height: 1.6; color: #e2e8f0; margin-bottom: 25px; border-left: 4px solid var(--accent); }
+        .btn-group { margin-bottom: 25px; }
+        button { background-color: var(--accent); color: var(--bg-color); border: none; padding: 10px 20px; font-size: 1rem; font-weight: bold; border-radius: 8px; cursor: pointer; margin: 0 5px; transition: all 0.2s; }
+        button:hover { background-color: var(--accent-hover); transform: translateY(-2px); }
+        .container { display: flex; justify-content: space-around; height: 350px; background: #0b0f19; border-radius: 12px; padding: 20px 10px; position: relative; border: 1px solid #334155; }
+        .track { width: 60px; height: 100%; border-right: 1px dashed #334155; position: relative; display: flex; flex-direction: column; align-items: center; }
+        .track:last-child { border-right: none; }
+        .label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; font-weight: bold; }
+        .ball { width: 24px; height: 24px; border-radius: 50%; position: absolute; top: 40px; box-shadow: 0 4px 8px rgba(0,0,0,0.4); }
+        #rubber { background: radial-gradient(circle at 35% 35%, #94a3b8, #475569); }
+        #stone { background: radial-gradient(circle at 35% 35%, #d97706, #78350f); }
+        #steel { background: radial-gradient(circle at 35% 35%, #e2e8f0, #64748b); }
+        #gold { background: radial-gradient(circle at 35% 35%, #fde047, #ca8a04); }
+    </style>
+</head>
+<body>
+    <a href="index.html" style="position: absolute; top: 20px; left: 20px; text-decoration: none; color: #94a3b8; font-size: 0.9rem; font-weight: bold; background: #1e293b; padding: 10px 16px; border-radius: 8px; border: 1px solid #334155; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); z-index: 100;" onmouseover="this.style.color='#fff'; this.style.borderColor='#38bdf8'; this.style.transform='translateY(-2px)'" onmouseout="this.style.color='#94a3b8'; this.style.borderColor='#334155'; this.style.transform='translateY(0)'">
+        ← 대시보드로 돌아가기
+    </a>
+    <div class="card">
+        <h1>Measuring Acceleration</h1>
+        <div class="description">
+            <strong>뉴턴의 제2법칙 (a = F/m)</strong><br>
+            일정한 알짜 힘은 물체에 일정한 가속도를 만듭니다. 본 실험에서는 낙하하는 구슬의 질량(m)이 커질수록 지구가 당기는 중력(F)도 비례해서 커지기 때문에, 결국 모든 물체가 동일한 가속도로 낙하함을 시각적으로 보여줍니다.
+        </div>
+        <div class="btn-group">
+            <button onclick="startDrop()">낙하 시작</button>
+            <button onclick="resetDrop()">초기화</button>
+        </div>
+        <div class="container">
+            <div class="track"><span class="label">고무</span><div id="rubber" class="ball"></div></div>
+            <div class="track"><span class="label">돌</span><div id="stone" class="ball"></div></div>
+            <div class="track"><span class="label">철</span><div id="steel" class="ball"></div></div>
+            <div class="track"><span class="label">금</span><div id="gold" class="ball"></div></div>
+        </div>
+    </div>
+
+    <script>
+        let y = 40; let velocity = 0; const gravity = 0.4; let animationId;
+        const balls = document.querySelectorAll('.ball');
+        function update() {
+            velocity += gravity; y += velocity;
+            balls.forEach(ball => { ball.style.top = y + 'px'; });
+            if (y < 320) { animationId = requestAnimationFrame(update); }
+        }
+        function startDrop() { if (y === 40) update(); }
+        function resetDrop() { cancelAnimationFrame(animationId); y = 40; velocity = 0; balls.forEach(ball => { ball.style.top = '40px'; }); }
+    </script>
+</body>
+</html>

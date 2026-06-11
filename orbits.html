@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>물리 시뮬레이션 - 관성과 궤도</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #2dd4bf;
+            --accent-hover: #0d9488;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; }
+        .card { background: var(--card-bg); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); max-width: 550px; width: 100%; text-align: center; }
+        h1 { color: var(--accent); margin-top: 0; font-size: 1.8rem; }
+        .description { text-align: left; background: #334155; padding: 15px; border-radius: 8px; font-size: 0.95rem; line-height: 1.6; color: #e2e8f0; margin-bottom: 25px; border-left: 4px solid var(--accent); }
+        .controls { background: #0b0f19; padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #334155; display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 10px; }
+        label { font-size: 0.9rem; color: var(--text-muted); display: flex; align-items: center; gap: 10px; }
+        input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+        button { background-color: var(--accent); color: var(--bg-color); border: none; padding: 8px 16px; font-size: 0.95rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+        button:hover { background-color: var(--accent-hover); transform: translateY(-1px); }
+        canvas { border: 1px solid #334155; background: #05070f; border-radius: 12px; box-shadow: inset 0 0 20px rgba(0,0,0,0.6); }
+    </style>
+</head>
+<body>
+    <a href="index.html" style="position: absolute; top: 20px; left: 20px; text-decoration: none; color: #94a3b8; font-size: 0.9rem; font-weight: bold; background: #1e293b; padding: 10px 16px; border-radius: 8px; border: 1px solid #334155; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); z-index: 100;" onmouseover="this.style.color='#fff'; this.style.borderColor='#38bdf8'; this.style.transform='translateY(-2px)'" onmouseout="this.style.color='#94a3b8'; this.style.borderColor='#334155'; this.style.transform='translateY(0)'">
+        ← 대시보드로 돌아가기
+    </a>
+    <div class="card">
+        <h1>Inertia and Orbits</h1>
+        <div class="description">
+            <strong>뉴턴의 대포 (Newton's Cannonball)</strong><br>
+            포탄을 수평으로 발사하면 중력 때문에 아래로 곡선을 그리며 떨어집니다. 하지만 발사 속도가 엄청나게 빨라지면, 포탄이 떨어지는 곡률과 지구 표면의 곡률이 같아져 포탄은 땅에 떨어지지 않고 지구 주위를 계속 도는 '궤도 운동'을 하게 됩니다.
+        </div>
+        <div class="controls">
+            <label>발사 속도 <input type="range" id="velocity" min="1.0" max="3.5" step="0.1" value="2.0"></label>
+            <div>
+                <button onclick="fireCannon()">발사</button>
+                <button onclick="resetSimulation()" style="background:#475569; color:white;">초기화</button>
+            </div>
+        </div>
+        <canvas id="space" width="480" height="450"></canvas>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('space'); const ctx = canvas.getContext('2d');
+        const centerX = 240, centerY = 255; const earthRadius = 90;
+        let ball = { x: 240, y: 155, vx: 0, vy: 0, isFiring: false, path: [] }; let animationId;
+
+        function drawEarth() {
+            ctx.beginPath(); ctx.arc(centerX, centerY, earthRadius, 0, Math.PI * 2);
+            let glow = ctx.createRadialGradient(centerX, centerY, earthRadius*0.8, centerX, centerY, earthRadius);
+            glow.addColorStop(0, '#1d4ed8'); glow.addColorStop(1, '#3b82f6');
+            ctx.fillStyle = glow; ctx.fill(); ctx.closePath();
+            ctx.fillStyle = '#64748b'; ctx.fillRect(236, 155, 8, 10);
+        }
+
+        function update() {
+            if (!ball.isFiring) return;
+            const dx = centerX - ball.x; const dy = centerY - ball.y;
+            const distanceSq = dx*dx + dy*dy; const distance = Math.sqrt(distanceSq);
+            
+            // 줄어든 속도에 맞춰 중력 상수(GM 모델)를 450에서 380으로 낮춤
+            const gravity = 380 / distanceSq; 
+            
+            ball.vx += gravity * (dx / distance); ball.vy += gravity * (dy / distance);
+            ball.x += ball.vx; ball.y += ball.vy;
+            ball.path.push({x: ball.x, y: ball.y});
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height); drawEarth();
+            
+            ctx.beginPath(); ctx.strokeStyle = 'rgba(45, 212, 191, 0.4)'; ctx.lineWidth = 2;
+            ball.path.forEach((pt, i) => { if(i===0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+            ctx.stroke();
+
+            ctx.beginPath(); ctx.arc(ball.x, ball.y, 5, 0, Math.PI * 2); ctx.fillStyle = '#f43f5e'; ctx.fill();
+
+            if (distance <= earthRadius) { ball.isFiring = false; alert("지표면에 충돌했습니다!"); return; }
+            if (ball.x < -100 || ball.x > canvas.width + 100 || ball.y < -100 || ball.y > canvas.height + 100) {
+                ball.isFiring = false; alert("우주 저 멀리 탈출했습니다!"); return;
+            }
+            animationId = requestAnimationFrame(update);
+        }
+        
+        function fireCannon() { resetSimulation(); ball.vx = parseFloat(document.getElementById('velocity').value); ball.isFiring = true; update(); }
+        function resetSimulation() { cancelAnimationFrame(animationId); ball = { x: 240, y: 155, vx: 0, vy: 0, isFiring: false, path: [] }; ctx.clearRect(0, 0, canvas.width, canvas.height); drawEarth(); }
+        drawEarth();
+    </script>
+</body>
+</html>

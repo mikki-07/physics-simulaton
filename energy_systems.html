@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>물리 시뮬레이션 - 에너지 보존과 손실</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; }
+        .card { background: var(--card-bg); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); max-width: 600px; width: 100%; text-align: center; }
+        h1 { color: var(--accent); margin-top: 0; font-size: 1.8rem; }
+        .description { text-align: left; background: #334155; padding: 15px; border-radius: 8px; font-size: 0.95rem; line-height: 1.6; color: #e2e8f0; margin-bottom: 25px; border-left: 4px solid var(--accent); }
+        .equation { text-align: center; font-family: monospace; font-size: 1.1rem; color: #fbbf24; background: #0b0f19; padding: 10px; border-radius: 6px; margin: 10px 0; }
+        button { background-color: var(--accent); color: #fff; border: none; padding: 10px 20px; font-size: 1rem; font-weight: bold; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+        button:hover { background-color: var(--accent-hover); transform: translateY(-2px); }
+        #canvas-container { margin-top: 20px; border: 1px solid #334155; background: #05070f; border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 20px rgba(0,0,0,0.6); }
+    </style>
+</head>
+<body>
+    <a href="index.html" style="position: absolute; top: 20px; left: 20px; text-decoration: none; color: #94a3b8; font-size: 0.9rem; font-weight: bold; background: #1e293b; padding: 10px 16px; border-radius: 8px; border: 1px solid #334155; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); z-index: 100;" onmouseover="this.style.color='#fff'; this.style.borderColor='#38bdf8'; this.style.transform='translateY(-2px)'" onmouseout="this.style.color='#94a3b8'; this.style.borderColor='#334155'; this.style.transform='translateY(0)'">
+        ← 대시보드로 돌아가기
+    </a>
+    <div class="card">
+        <h1>Energy in Systems</h1>
+        <div class="description">
+            <strong>에너지 보존의 법칙 (Conservation of Energy)</strong><br>
+            외부와 완벽히 단절된 '닫힌 계(Closed System)'라면 에너지는 형태만 바뀔 뿐 총량은 일정합니다. ($KE_1 + PE_1 = KE_2 + PE_2$)<br><br>
+            하지만 아래의 통통 튀는 공을 <strong>'에너지에 대해 열린 계(Open to energy)'</strong>로 본다면 어떨까요? 질량(Matter)은 유지되지만, 바닥에 부딪힐 때마다 운동 에너지가 소리와 열로 전이(Transfer)되어 시스템 밖으로 빠져나가기 때문에 공의 높이는 점점 낮아집니다.
+        </div>
+        <button onclick="startBounce()">공 떨어뜨리기</button>
+        <div id="canvas-container">
+            <canvas id="bounceCanvas" width="540" height="300"></canvas>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('bounceCanvas'); const ctx = canvas.getContext('2d');
+        let ball = { x: 50, y: 30, vx: 2, vy: 0, radius: 15, bounceFactor: 0.75 };
+        let animationId; let isRunning = false;
+
+        function drawEnvironment() {
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 270, canvas.width, 30);
+            ctx.fillStyle = '#475569'; ctx.fillRect(0, 270, canvas.width, 4);
+        }
+
+        function update() {
+            ball.vy += 0.6; // 중력
+            ball.x += ball.vx; ball.y += ball.vy;
+
+            // 바닥 충돌 및 에너지 손실 (bounceFactor)
+            if (ball.y + ball.radius > 270) {
+                ball.y = 270 - ball.radius;
+                ball.vy = -ball.vy * ball.bounceFactor;
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawEnvironment();
+
+            // 공 그리기 (그라데이션)
+            let gradient = ctx.createRadialGradient(ball.x - 5, ball.y - 5, 2, ball.x, ball.y, ball.radius);
+            gradient.addColorStop(0, '#fde68a'); gradient.addColorStop(1, '#d97706');
+            ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+            ctx.fillStyle = gradient; ctx.fill(); ctx.closePath();
+
+            // 에너지 파티클 효과 (바닥에 닿을 때)
+            if (ball.y + ball.radius >= 269 && Math.abs(ball.vy) > 2) {
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.5)';
+                ctx.beginPath(); ctx.arc(ball.x, 270, ball.radius * 1.5, 0, Math.PI); ctx.fill();
+            }
+
+            if (ball.x < canvas.width && (Math.abs(ball.vy) > 0.5 || ball.y < 265)) {
+                animationId = requestAnimationFrame(update);
+            } else { isRunning = false; }
+        }
+
+        function startBounce() {
+            if (isRunning) cancelAnimationFrame(animationId);
+            ball.x = 50; ball.y = 30; ball.vx = 2.5; ball.vy = 0;
+            isRunning = true; update();
+        }
+        drawEnvironment();
+    </script>
+</body>
+</html>

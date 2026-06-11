@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H11 Physics Interactive Lab</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-1: #38bdf8; /* 파란색 */
+            --accent-2: #10b981; /* 초록색 */
+            --accent-3: #f59e0b; /* 주황색 */
+            --accent-4: #f43f5e; /* 빨간색 */
+            --accent-5: #a855f7; /* 보라색 */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            max-width: 800px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #38bdf8, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* 그리드 레이아웃 */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* 카드 디자인 */
+        .module-card {
+            background: var(--card-bg);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 24px;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--card-hover-color, #38bdf8);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.02);
+        }
+
+        .icon-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+            background: #0b0f19;
+            border: 1px solid #334155;
+        }
+
+        .module-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .module-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .module-tag {
+            margin-top: 16px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            align-self: flex-start;
+        }
+
+        /* 각 카드별 테마 색상 및 태그 스타일 */
+        .card-1 { --card-hover-color: var(--accent-1); }
+        .card-1 .module-tag { background: rgba(56, 189, 248, 0.1); color: var(--accent-1); }
+
+        .card-2 { --card-hover-color: var(--accent-3); }
+        .card-2 .module-tag { background: rgba(245, 158, 11, 0.1); color: var(--accent-3); }
+
+        .card-3 { --card-hover-color: var(--accent-2); }
+        .card-3 .module-tag { background: rgba(16, 185, 129, 0.1); color: var(--accent-2); }
+
+        .card-4 { --card-hover-color: var(--accent-4); }
+        .card-4 .module-tag { background: rgba(244, 63, 94, 0.1); color: var(--accent-4); }
+
+        .card-5 { --card-hover-color: var(--accent-1); }
+        .card-5 .module-tag { background: rgba(56, 189, 248, 0.1); color: var(--accent-1); }
+
+        .card-6 { --card-hover-color: var(--accent-5); }
+        .card-6 .module-tag { background: rgba(168, 85, 247, 0.1); color: var(--accent-5); }
+
+        .card-7 { --card-hover-color: var(--accent-1); }
+        .card-7 .module-tag { background: rgba(56, 189, 248, 0.1); color: var(--accent-1); }
+
+        .card-8 { --card-hover-color: var(--accent-5); }
+        .card-8 .module-tag { background: rgba(168, 85, 247, 0.1); color: var(--accent-5); }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Physics Interactive Lab</h1>
+        <p>물리 현상을 직관적으로 이해하기 위한 인터랙티브 시뮬레이션 대시보드입니다.<br>아래의 각 모듈을 클릭하여 직접 파라미터를 제어하고 실험해 보세요.</p>
+    </header>
+
+    <div class="dashboard-grid">
+        <a href="orbits.html" class="module-card card-1">
+            <div class="icon-wrapper" style="color: var(--accent-1);">🪐</div>
+            <div class="module-title">관성과 궤도 운동</div>
+            <div class="module-desc">중력과 관성의 상호작용으로 인해 천체가 궤도를 형성하는 원리를 시각적으로 확인합니다.</div>
+            <div class="module-tag">역학 (Mechanics)</div>
+        </a>
+
+        <a href="acceleration.html" class="module-card card-1">
+            <div class="icon-wrapper" style="color: var(--accent-1);">📈</div>
+            <div class="module-title">가속도 측정 법칙</div>
+            <div class="module-desc">시간에 따른 속도의 변화량을 그래프와 물체의 움직임을 통해 분석합니다.</div>
+            <div class="module-tag">역학 (Mechanics)</div>
+        </a>
+
+        <a href="momentum.html" class="module-card card-5">
+            <div class="icon-wrapper" style="color: var(--accent-5);">⚖️</div>
+            <div class="module-title">운동량 비교 분석</div>
+            <div class="module-desc">질량과 속도가 다른 두 물체의 운동량(p=mv) 차이를 시뮬레이션으로 비교합니다.</div>
+            <div class="module-tag">운동량 (Momentum)</div>
+        </a>
+
+        <a href="energy_systems.html" class="module-card card-2">
+            <div class="icon-wrapper" style="color: var(--accent-3);">🏀</div>
+            <div class="module-title">에너지 보존과 전이</div>
+            <div class="module-desc">통통 튀는 공을 통해 닫힌 계와 열린 계에서의 에너지 변환과 손실 과정을 이해합니다.</div>
+            <div class="module-tag">에너지 (Energy)</div>
+        </a>
+
+        <a href="energy_distribution.html" class="module-card card-3">
+            <div class="icon-wrapper" style="color: var(--accent-2);">➡️</div>
+            <div class="module-title">에너지 무질서도와 유용성</div>
+            <div class="module-desc">무질서한 에너지와 정렬된 에너지가 유용한 일(Work)을 수행하는 능력의 차이를 알아봅니다.</div>
+            <div class="module-tag">열역학 (Thermodynamics)</div>
+        </a>
+
+        <a href="heat_engines.html" class="module-card card-4">
+            <div class="icon-wrapper" style="color: var(--accent-4);">🔥</div>
+            <div class="module-title">열기관 사이클</div>
+            <div class="module-desc">온도 차이(가열과 냉각)를 기계적 에너지로 변환하는 피스톤 실린더의 원리를 실험합니다.</div>
+            <div class="module-tag">열역학 (Thermodynamics)</div>
+        </a>
+
+        <a href="elastic_collisions.html" class="module-card card-7">
+            <div class="icon-wrapper" style="color: var(--accent-1);">🔮</div>
+            <div class="module-title">탄성 충돌과 요람</div>
+            <div class="module-desc">뉴턴의 요람을 통해 완전 탄성 충돌과 에너지 손실이 있는 충돌의 차이를 관찰합니다.</div>
+            <div class="module-tag">운동량 (Momentum)</div>
+        </a>
+
+        <a href="limiting_current.html" class="module-card card-8">
+            <div class="icon-wrapper" style="color: var(--accent-5);">⚡</div>
+            <div class="module-title">물질의 저항과 전류</div>
+            <div class="module-desc">구리와 니크롬선 등 물질의 미시적 특성이 회로 내 전자의 흐름(전류)을 어떻게 제한하는지 확인합니다.</div>
+            <div class="module-tag">전자기학 (Electromagnetism)</div>
+        </a>
+    </div>
+
+</body>
+</html>

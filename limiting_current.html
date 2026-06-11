@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>물리 시뮬레이션 - 전류의 제한</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #a855f7;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; }
+        .card { background: var(--card-bg); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); max-width: 600px; width: 100%; text-align: center; }
+        h1 { color: var(--accent); margin-top: 0; font-size: 1.8rem; }
+        .description { text-align: left; background: #334155; padding: 15px; border-radius: 8px; font-size: 0.95rem; line-height: 1.6; color: #e2e8f0; margin-bottom: 25px; border-left: 4px solid var(--accent); }
+        .material-selector { display: flex; justify-content: center; gap: 20px; margin-bottom: 20px; }
+        .mat-btn { background: #0b0f19; border: 2px solid #334155; color: var(--text-muted); padding: 12px 24px; font-size: 1rem; font-weight: bold; border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+        .mat-btn.active { color: #fff; }
+        #btn-copper.active { border-color: #b45309; background: rgba(180,83,9,0.2); box-shadow: 0 0 15px rgba(180,83,9,0.3); }
+        #btn-nichrome.active { border-color: #64748b; background: rgba(100,116,139,0.2); box-shadow: 0 0 15px rgba(100,116,139,0.3); }
+        canvas { border: 1px solid #334155; background: #05070f; border-radius: 12px; box-shadow: inset 0 0 20px rgba(0,0,0,0.6); }
+    </style>
+</head>
+<body>
+    <a href="index.html" style="position: absolute; top: 20px; left: 20px; text-decoration: none; color: #94a3b8; font-size: 0.9rem; font-weight: bold; background: #1e293b; padding: 10px 16px; border-radius: 8px; border: 1px solid #334155; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); z-index: 100;" onmouseover="this.style.color='#fff'; this.style.borderColor='#38bdf8'; this.style.transform='translateY(-2px)'" onmouseout="this.style.color='#94a3b8'; this.style.borderColor='#334155'; this.style.transform='translateY(0)'">
+        ← 대시보드로 돌아가기
+    </a>
+    <div class="card">
+        <h1>Limiting Current</h1>
+        <div class="description">
+            <strong>도체와 저항체에 따른 전류 변화 (I = V/R)</strong><br>
+            구리(Copper)는 내부 자유 전자가 쉽게 이동할 수 있어 저항이 매우 작고 많은 전류를 흘립니다. 반면 니크롬(Nichrome)은 전자가 강하게 결합되어 있어 흐름을 제한(저항)하므로 전류량이 줄어듭니다.<br><br>
+            물질을 선택하여 전자들의 유동 속도와 전류계 바늘, 전구의 필라멘트 변화를 관찰하세요.
+        </div>
+        <div class="material-selector">
+            <button id="btn-copper" class="mat-btn active" onclick="selectMaterial('copper')">🟫 구리 실린더 (낮은 저항)</button>
+            <button id="btn-nichrome" class="mat-btn" onclick="selectMaterial('nichrome')">⬜ 니크롬선 (높은 저항)</button>
+        </div>
+        <canvas id="circuitCanvas" width="540" height="300"></canvas>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('circuitCanvas'); const ctx = canvas.getContext('2d');
+        let currentMaterial = 'copper';
+        let config = { copper: { speed: 3.0, current: 420, bulbGlow: 35, color: '#b45309' }, nichrome: { speed: 0.8, current: 110, bulbGlow: 10, color: '#64748b' } };
+        
+        let electrons = []; for(let i=0; i<25; i++) electrons.push(i * 40);
+        const perimeter = 1000; // 회로 직사각형 경로 총 길이
+
+        function selectMaterial(mat) {
+            currentMaterial = mat;
+            document.getElementById('btn-copper').classList.toggle('active', mat === 'copper');
+            document.getElementById('btn-nichrome').classList.toggle('active', mat === 'nichrome');
+        }
+
+        function getPathCoords(t) {
+            t = t % perimeter;
+            if (t < 360) return { x: 90 + t, y: 60 }; // 상단 가로선
+            else if (t < 520) return { x: 450, y: 60 + (t - 360) }; // 우측 세로선
+            else if (t < 880) return { x: 450 - (t - 520), y: 220 }; // 하단 가로선
+            else return { x: 90, y: 220 - (t - 880) }; // 좌측 세로선
+        }
+
+        function drawCircuit() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 6; ctx.strokeRect(90, 60, 360, 160); // 전선 기본 프레임
+
+            let cfg = config[currentMaterial];
+            // 1. 물질 표시기 (상단 왼쪽)
+            ctx.fillStyle = cfg.color; ctx.fillRect(140, 48, 80, 24);
+            ctx.fillStyle = '#fff'; ctx.font = '10px sans-serif'; ctx.fillText(currentMaterial.toUpperCase(), 160, 64);
+
+            // 2. 전구 (상단 오른쪽)
+            ctx.fillStyle = '#475569'; ctx.fillRect(330, 52, 20, 16);
+            if (cfg.bulbGlow > 15) {
+                let glow = ctx.createRadialGradient(340, 40, 2, 340, 40, cfg.bulbGlow);
+                glow.addColorStop(0, '#fef08a'); glow.addColorStop(1, 'rgba(253,224,71,0)');
+                ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(340, 40, cfg.bulbGlow, 0, Math.PI*2); ctx.fill();
+            }
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(340, 40, 14, 0, Math.PI*2); ctx.stroke();
+
+            // 3. 배터리 (하단)
+            ctx.fillStyle = '#3b82f6'; ctx.fillRect(240, 208, 50, 24);
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(290, 208, 15, 24);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.fillText('BATTERY', 246, 224);
+
+            // 4. 전류계 (우측 세로선)
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(450, 140, 28, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.font = '9px monospace'; ctx.fillText('mA', 444, 160);
+            // 전류계 바늘 각도 계산
+            let targetAngle = -Math.PI + (cfg.current / 500) * Math.PI;
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(450, 140);
+            ctx.lineTo(450 + Math.cos(targetAngle)*22, 140 + Math.sin(targetAngle)*22); ctx.stroke();
+
+            // 5. 전자 애니메이션 업데이트 및 렌더링
+            ctx.fillStyle = '#38bdf8';
+            electrons.forEach((e, idx) => {
+                electrons[idx] = (e + cfg.speed) % perimeter;
+                let pos = getPathCoords(electrons[idx]);
+                ctx.beginPath(); ctx.arc(pos.x, pos.y, 4, 0, Math.PI*2); ctx.fill();
+            });
+            requestAnimationFrame(drawCircuit);
+        }
+        drawCircuit();
+    </script>
+</body>
+</html>
